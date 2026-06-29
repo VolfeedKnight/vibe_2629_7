@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dark Pastel Green Todo & Class Notes</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <canvas id="winterCanvas" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <p class="eyebrow">Dark Pastel Green Winter Todo</p>
+        <h1>주간 · 월간 Todo Planner</h1>
+        <p class="subtitle">날짜별 할 일을 등록하고, 표 보기 · 엑셀 다운로드 · 엑셀 업로드 · 수업 필기까지 편하게 관리하세요.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel input-panel">
+        <h2>Todo 등록</h2>
+        <form id="todoForm">
+          <label>
+            날짜
+            <input type="date" id="todoDate" required />
+          </label>
+          <label>
+            할 일
+            <input type="text" id="todoText" placeholder="예: 과제 제출하기" required />
+          </label>
+          <button type="submit">추가</button>
+        </form>
+      </section>
+
+      <section class="toolbar panel">
+        <div class="view-group">
+          <button class="view-btn active" data-view="week">일주일 뷰</button>
+          <button class="view-btn" data-view="month">한달 뷰</button>
+        </div>
+        <div class="view-group">
+          <button class="mode-btn active" data-mode="calendar">캘린더 보기</button>
+          <button class="mode-btn" data-mode="table">리스트/표 보기</button>
+        </div>
+        <div class="date-nav">
+          <button id="prevBtn" title="이전 기간">‹</button>
+          <input type="date" id="baseDate" />
+          <button id="todayBtn">오늘</button>
+          <button id="nextBtn" title="다음 기간">›</button>
+        </div>
+      </section>
+
+      <section class="panel range-panel">
+        <h2>엑셀 관리</h2>
+        <div class="excel-grid">
+          <label>
+            시작일
+            <input type="date" id="exportStart" />
+          </label>
+          <label>
+            종료일
+            <input type="date" id="exportEnd" />
+          </label>
+          <button id="downloadExcelBtn" type="button">기간 Todo 엑셀 다운로드</button>
+          <label class="upload-label">
+            엑셀 업로드로 갱신
+            <input type="file" id="excelUpload" accept=".xlsx,.xls,.csv" />
+          </label>
+        </div>
+        <p class="hint">엑셀 컬럼은 <strong>날짜, 할일, 완료</strong> 형식을 사용합니다. 업로드 시 기존 Todo가 업로드 내용으로 갱신됩니다.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2 id="periodTitle">기간</h2>
+          <p id="summaryText"></p>
+        </div>
+        <div id="calendarView" class="calendar"></div>
+        <div id="tableView" class="table-wrap hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>요일</th>
+                <th>Todo</th>
+                <th>상태</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="todoTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel input-panel">
+        <h2>수업 필기노트</h2>
+        <form id="noteForm">
+          <label>
+            수업일
+            <input type="date" id="noteDate" required />
+          </label>
+          <label>
+            과목/수업명
+            <input type="text" id="noteTitle" placeholder="예: 웹 프로그래밍" required />
+          </label>
+          <label>
+            필기 내용
+            <input type="text" id="noteContent" placeholder="핵심 내용, 과제, 시험 범위 등을 입력하세요." required />
+          </label>
+          <button type="submit">필기 저장</button>
+        </form>
+        <p class="hint">수업 필기는 브라우저 localStorage에 저장됩니다. 같은 화면에서 수정, 삭제할 수 있습니다.</p>
+      </section>
+
+      <section class="panel">
+        <div class="section-head">
+          <h2>저장된 수업 필기</h2>
+          <p id="noteSummaryText"></p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>수업일</th>
+                <th>과목/수업명</th>
+                <th>필기 내용</th>
+                <th>관리</th>
+              </tr>
+            </thead>
+            <tbody id="noteTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel weather-panel">
+        <div class="section-head">
+          <div>
+            <h2>서울시 기온 · 날씨 · 미세먼지 지도</h2>
+            <p class="hint">OpenStreetMap 실제 지도 위에 Open-Meteo API 기준 서울 25개 자치구별 현재 날씨와 미세먼지를 표시합니다. 화면은 5분마다 자동 갱신됩니다.</p>
+          </div>
+          <div class="weather-actions">
+            <button id="refreshWeatherBtn" type="button">지금 갱신</button>
+            <p id="weatherUpdatedText">갱신 대기 중</p>
+          </div>
+        </div>
+
+        <div class="weather-layout">
+          <div class="seoul-map" id="seoulMap" aria-label="서울시 권역별 날씨 지도"></div>
+          <div class="weather-side">
+            <h3 id="selectedAreaTitle">동네를 선택하세요</h3>
+            <div id="selectedWeatherCard" class="selected-weather-card">
+              <p>지도에서 구 이름을 클릭하면 상세 정보가 표시됩니다.</p>
+            </div>
+            <div class="legend">
+              <span><i class="level-good"></i> 좋음</span>
+              <span><i class="level-normal"></i> 보통</span>
+              <span><i class="level-bad"></i> 나쁨</span>
+              <span><i class="level-verybad"></i> 매우 나쁨</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap weather-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>동네</th>
+                <th>날씨</th>
+                <th>기온</th>
+                <th>미세먼지 PM10</th>
+                <th>초미세먼지 PM2.5</th>
+                <th>AQI</th>
+              </tr>
+            </thead>
+            <tbody id="weatherTableBody">
+              <tr><td colspan="6">날씨 정보를 불러오는 중입니다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+
+      <section class="panel exchange-panel">
+        <div class="section-head">
+          <div>
+            <h2>실시간 환율 계산기</h2>
+            <p class="hint">한국수출입은행 환율 API를 사용해 날짜별 KRW와 USD/JPY/CNY/EUR 환율을 비교하고 계산합니다.</p>
+          </div>
+          <p id="exchangeStatusText">API Key를 입력해 주세요.</p>
+        </div>
+
+        <div class="exchange-key-box">
+          <label>
+            한국수출입은행 API Key
+            <input type="password" id="exchangeApiKey" placeholder="발급받은 API Key를 입력하세요" />
+          </label>
+          <button type="button" id="saveExchangeKeyBtn">API Key 저장</button>
+          <button type="button" id="clearExchangeKeyBtn">삭제</button>
+        </div>
+
+        <div class="exchange-grid">
+          <label>
+            기준 날짜 A
+            <input type="date" id="exchangeDateA" />
+          </label>
+          <label>
+            비교 날짜 B
+            <input type="date" id="exchangeDateB" />
+          </label>
+          <label>
+            통화
+            <select id="exchangeCurrency">
+              <option value="USD">미국 달러 USD</option>
+              <option value="JPY(100)">일본 엔화 JPY(100)</option>
+              <option value="CNH">중국 위안화 CNH</option>
+              <option value="EUR">유로 EUR</option>
+            </select>
+          </label>
+          <label>
+            금액
+            <input type="number" id="exchangeAmount" min="0" step="0.01" value="1000" />
+          </label>
+          <label>
+            계산 방향
+            <select id="exchangeDirection">
+              <option value="foreignToKrw">외화 → KRW</option>
+              <option value="krwToForeign">KRW → 외화</option>
+            </select>
+          </label>
+          <button type="button" id="loadExchangeBtn">환율 조회 및 계산</button>
+        </div>
+
+        <div class="exchange-result-grid">
+          <article class="exchange-card">
+            <h3 id="exchangeDateALabel">날짜 A</h3>
+            <p id="exchangeRateA">-</p>
+            <small id="exchangeCalcA">계산 결과가 여기에 표시됩니다.</small>
+          </article>
+          <article class="exchange-card">
+            <h3 id="exchangeDateBLabel">날짜 B</h3>
+            <p id="exchangeRateB">-</p>
+            <small id="exchangeCalcB">계산 결과가 여기에 표시됩니다.</small>
+          </article>
+          <article class="exchange-card">
+            <h3>날짜별 차이</h3>
+            <p id="exchangeDiff">-</p>
+            <small id="exchangeDiffText">두 날짜의 환율 차이를 비교합니다.</small>
+          </article>
+        </div>
+
+        <div class="table-wrap exchange-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>통화</th>
+                <th>매매기준율</th>
+                <th>현찰 살 때</th>
+                <th>현찰 팔 때</th>
+                <th>계산 결과</th>
+              </tr>
+            </thead>
+            <tbody id="exchangeTableBody">
+              <tr><td colspan="6">환율 조회를 실행해 주세요.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <template id="todoItemTemplate">
+    <li class="todo-item">
+      <label>
+        <input type="checkbox" />
+        <span></span>
+      </label>
+      <button type="button" class="delete-btn">삭제</button>
+    </li>
+  </template>
+
+  <script src="script.js"></script>
+  <script src="note.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="weather.js"></script>
+  <script src="exchange.js"></script>
+</body>
+</html>

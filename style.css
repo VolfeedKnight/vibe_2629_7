@@ -1,0 +1,946 @@
+:root {
+  --bg: #101814;
+  --panel: rgba(28, 48, 39, 0.88);
+  --panel-soft: rgba(50, 84, 68, 0.52);
+  --mint: #b8d8be;
+  --mint-bright: #d7f3dd;
+  --sage: #8fb79b;
+  --dark-sage: #315444;
+  --text: #edf7ef;
+  --muted: #b7c7bb;
+  --line: rgba(215, 243, 221, 0.18);
+  --danger: #efaaa6;
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(171, 223, 181, 0.18), transparent 32%),
+    radial-gradient(circle at 88% 16%, rgba(103, 154, 122, 0.16), transparent 26%),
+    linear-gradient(135deg, #0d1511 0%, #17261f 55%, #0e1713 100%);
+}
+
+.app {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 26px 0 42px;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 220px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: linear-gradient(135deg, rgba(37, 74, 57, 0.9), rgba(16, 31, 25, 0.95));
+  box-shadow: var(--shadow);
+}
+
+#winterCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 44px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--mint);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+h1, h2, p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1;
+}
+
+.subtitle {
+  max-width: 720px;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+main {
+  display: grid;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 22px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+}
+
+form, .toolbar, .excel-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.input-panel form {
+  grid-template-columns: 180px 1fr auto;
+  align-items: end;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+input, button {
+  font: inherit;
+}
+
+input[type="date"],
+input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--text);
+  background: rgba(11, 23, 18, 0.72);
+  outline: none;
+}
+
+input[type="date"]:focus,
+input[type="text"]:focus {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px rgba(184, 216, 190, 0.14);
+}
+
+button, .upload-label {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  color: #102018;
+  background: linear-gradient(135deg, var(--mint-bright), var(--sage));
+  cursor: pointer;
+  font-weight: 800;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+button:hover, .upload-label:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.toolbar {
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+}
+
+.view-group, .date-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.date-nav {
+  justify-content: flex-end;
+}
+
+.view-btn, .mode-btn, #todayBtn, #prevBtn, #nextBtn {
+  color: var(--text);
+  background: var(--panel-soft);
+  border: 1px solid var(--line);
+}
+
+.view-btn.active, .mode-btn.active {
+  color: #102018;
+  background: linear-gradient(135deg, var(--mint-bright), var(--sage));
+}
+
+.excel-grid {
+  grid-template-columns: repeat(2, 180px) auto auto;
+  align-items: end;
+}
+
+.upload-label input {
+  display: none;
+}
+
+.hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+#summaryText {
+  color: var(--muted);
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+}
+
+.day-card {
+  min-height: 180px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(11, 23, 18, 0.44);
+}
+
+.day-card.today {
+  outline: 2px solid rgba(215, 243, 221, 0.55);
+}
+
+.day-card.outside-month {
+  opacity: 0.45;
+}
+
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.day-date {
+  font-weight: 900;
+}
+
+.day-week {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.todo-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.todo-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px;
+  border-radius: 12px;
+  background: rgba(184, 216, 190, 0.08);
+}
+
+.todo-item label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.todo-item.done span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.delete-btn {
+  padding: 6px 8px;
+  color: #2b1717;
+  background: var(--danger);
+  font-size: 0.76rem;
+}
+
+.empty {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.hidden {
+  display: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+th, td {
+  padding: 13px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+th {
+  color: var(--mint-bright);
+  background: rgba(11, 23, 18, 0.7);
+}
+
+td {
+  color: var(--text);
+}
+
+.status-done {
+  color: var(--mint-bright);
+  text-decoration: line-through;
+}
+
+@media (max-width: 900px) {
+  .input-panel form,
+  .toolbar,
+  .excel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .date-nav {
+    justify-content: stretch;
+  }
+
+  .calendar {
+    grid-template-columns: 1fr;
+  }
+
+  .section-head {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
+
+/* Weather & Seoul map extension */
+.weather-panel h3 {
+  margin: 0 0 12px;
+}
+
+.weather-actions {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.weather-actions p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.weather-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.55fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.seoul-map {
+  position: relative;
+  min-height: 560px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(184, 216, 190, 0.16), transparent 38%),
+    linear-gradient(135deg, rgba(11, 23, 18, 0.8), rgba(49, 84, 68, 0.48));
+}
+
+.seoul-map::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 47%;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(157, 205, 184, 0.22);
+  box-shadow: 0 0 28px rgba(157, 205, 184, 0.2);
+  transform: rotate(-7deg);
+}
+
+.area-marker {
+  position: absolute;
+  width: 96px;
+  min-height: 74px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(215, 243, 221, 0.2);
+  border-radius: 18px;
+  padding: 9px;
+  color: var(--text);
+  background: rgba(11, 23, 18, 0.74);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  text-align: left;
+}
+
+.area-marker:hover,
+.area-marker.active {
+  outline: 2px solid rgba(215, 243, 221, 0.72);
+  transform: translate(-50%, -50%) scale(1.03);
+}
+
+.area-marker strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--mint-bright);
+  font-size: 0.86rem;
+}
+
+.area-marker span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.area-marker .temp {
+  color: var(--text);
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.weather-side {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 18px;
+  background: rgba(11, 23, 18, 0.44);
+}
+
+.selected-weather-card {
+  display: grid;
+  gap: 10px;
+  min-height: 190px;
+}
+
+.weather-metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.weather-metric {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(184, 216, 190, 0.08);
+}
+
+.weather-metric b {
+  display: block;
+  color: var(--mint-bright);
+  font-size: 1.15rem;
+}
+
+.weather-metric span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.legend {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.level-good { background: #9fe7b2; }
+.level-normal { background: #d7e98b; }
+.level-bad { background: #e9bc7f; }
+.level-verybad { background: #eca09c; }
+
+.area-marker.level-good { border-color: rgba(159, 231, 178, 0.72); }
+.area-marker.level-normal { border-color: rgba(215, 233, 139, 0.72); }
+.area-marker.level-bad { border-color: rgba(233, 188, 127, 0.78); }
+.area-marker.level-verybad { border-color: rgba(236, 160, 156, 0.82); }
+
+.weather-table-wrap {
+  margin-top: 18px;
+}
+
+.weather-status-good { color: #c8f5d1; }
+.weather-status-normal { color: #eef5b3; }
+.weather-status-bad { color: #ffd39a; }
+.weather-status-verybad { color: #ffbbb7; }
+
+@media (max-width: 1100px) {
+  .weather-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .seoul-map {
+    min-height: 760px;
+  }
+
+  .area-marker {
+    width: 88px;
+  }
+}
+
+@media (max-width: 720px) {
+  .seoul-map {
+    min-height: 980px;
+  }
+
+  .area-marker {
+    width: 82px;
+    padding: 8px;
+  }
+
+  .weather-actions {
+    justify-items: start;
+  }
+}
+
+
+/* Exchange calculator extension */
+.exchange-panel select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--text);
+  background: rgba(11, 23, 18, 0.72);
+  outline: none;
+}
+
+.exchange-panel input[type="number"],
+.exchange-panel input[type="password"] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--text);
+  background: rgba(11, 23, 18, 0.72);
+  outline: none;
+}
+
+.exchange-panel input:focus,
+.exchange-panel select:focus {
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px rgba(184, 216, 190, 0.14);
+}
+
+#exchangeStatusText {
+  margin: 0;
+  color: var(--muted);
+  text-align: right;
+}
+
+.exchange-key-box,
+.exchange-grid {
+  display: grid;
+  gap: 14px;
+  align-items: end;
+}
+
+.exchange-key-box {
+  grid-template-columns: minmax(260px, 1fr) auto auto;
+  margin-bottom: 18px;
+}
+
+.exchange-grid {
+  grid-template-columns: repeat(5, minmax(130px, 1fr)) auto;
+}
+
+.exchange-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.exchange-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  background: rgba(11, 23, 18, 0.44);
+}
+
+.exchange-card h3 {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.exchange-card p {
+  margin: 0 0 8px;
+  color: var(--mint-bright);
+  font-size: 1.45rem;
+  font-weight: 900;
+}
+
+.exchange-card small {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.exchange-table-wrap {
+  margin-top: 18px;
+}
+
+.exchange-up {
+  color: #ffbbb7;
+}
+
+.exchange-down {
+  color: #c8f5d1;
+}
+
+.exchange-neutral {
+  color: var(--mint-bright);
+}
+
+@media (max-width: 1100px) {
+  .exchange-key-box,
+  .exchange-grid,
+  .exchange-result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #exchangeStatusText {
+    text-align: left;
+  }
+}
+
+
+/* OpenStreetMap Leaflet weather map override */
+.seoul-map {
+  min-height: 620px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  background: rgba(11, 23, 18, 0.72);
+}
+
+.seoul-map::before {
+  content: none;
+}
+
+.seoul-map .leaflet-control-attribution,
+.seoul-map .leaflet-control-zoom a {
+  background: rgba(11, 23, 18, 0.82);
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.seoul-map .leaflet-control-attribution a {
+  color: var(--mint-bright);
+}
+
+.weather-leaflet-marker {
+  border: none;
+  background: transparent;
+}
+
+.area-marker {
+  position: static;
+  width: 116px;
+  min-height: 82px;
+  transform: none;
+  border: 1px solid rgba(215, 243, 221, 0.24);
+  border-radius: 18px;
+  padding: 9px;
+  color: var(--text);
+  background: rgba(11, 23, 18, 0.86);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  text-align: left;
+  backdrop-filter: blur(8px);
+}
+
+.area-marker:hover,
+.area-marker.active {
+  outline: 2px solid rgba(215, 243, 221, 0.72);
+  transform: scale(1.03);
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  color: var(--text);
+  background: rgba(11, 23, 18, 0.94);
+  border: 1px solid rgba(215, 243, 221, 0.22);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+.weather-popup strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mint-bright);
+  font-size: 1rem;
+}
+
+.weather-popup span {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+@media (max-width: 1100px) {
+  .seoul-map {
+    min-height: 680px;
+  }
+}
+
+@media (max-width: 720px) {
+  .seoul-map {
+    min-height: 720px;
+  }
+
+  .area-marker {
+    width: 104px;
+    min-height: 78px;
+    padding: 8px;
+  }
+}
+
+
+/* Leaflet essential fallback CSS: prevents broken tile layout when CDN CSS is delayed/blocked */
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.leaflet-container {
+  overflow: hidden;
+  position: relative;
+  outline-offset: 1px;
+  touch-action: pan-x pan-y;
+}
+
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.leaflet-tile {
+  width: 256px;
+  height: 256px;
+  visibility: inherit;
+}
+
+.leaflet-tile-loaded {
+  visibility: inherit;
+}
+
+.leaflet-zoom-animated {
+  transform-origin: 0 0;
+}
+
+.leaflet-interactive {
+  cursor: pointer;
+}
+
+.leaflet-grab {
+  cursor: grab;
+}
+
+.leaflet-dragging .leaflet-grab {
+  cursor: move;
+}
+
+.leaflet-control {
+  position: relative;
+  z-index: 800;
+  pointer-events: visiblePainted;
+  pointer-events: auto;
+}
+
+.leaflet-top,
+.leaflet-bottom {
+  position: absolute;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.leaflet-top {
+  top: 0;
+}
+
+.leaflet-right {
+  right: 0;
+}
+
+.leaflet-bottom {
+  bottom: 0;
+}
+
+.leaflet-left {
+  left: 0;
+}
+
+.leaflet-control {
+  float: left;
+  clear: both;
+}
+
+.leaflet-right .leaflet-control {
+  float: right;
+}
+
+.leaflet-top .leaflet-control {
+  margin-top: 10px;
+}
+
+.leaflet-bottom .leaflet-control {
+  margin-bottom: 10px;
+}
+
+.leaflet-left .leaflet-control {
+  margin-left: 10px;
+}
+
+.leaflet-right .leaflet-control {
+  margin-right: 10px;
+}
+
+.leaflet-control-zoom a {
+  display: block;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.leaflet-popup {
+  position: absolute;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.leaflet-popup-content-wrapper {
+  text-align: left;
+  border-radius: 12px;
+}
+
+.leaflet-popup-content {
+  line-height: 1.45;
+}
+
+.leaflet-popup-tip-container {
+  width: 40px;
+  height: 20px;
+  position: absolute;
+  left: 50%;
+  margin-left: -20px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.leaflet-popup-tip {
+  width: 17px;
+  height: 17px;
+  padding: 1px;
+  margin: -10px auto 0;
+  transform: rotate(45deg);
+}
+
+.leaflet-popup-close-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 6px 8px 0 0;
+  text-align: center;
+  width: 22px;
+  height: 22px;
+  text-decoration: none;
+  font-weight: bold;
+  background: transparent;
+}
+
+
+
+/* Map rendering fixes */
+.seoul-map {
+  width: 100%;
+  height: 620px;
+  min-height: 620px;
+}
+
+.seoul-map .leaflet-pane {
+  z-index: 400;
+}
+
+.seoul-map .leaflet-tile-pane {
+  z-index: 200;
+}
+
+.seoul-map .leaflet-overlay-pane {
+  z-index: 400;
+}
+
+.seoul-map .leaflet-marker-pane {
+  z-index: 600;
+}
+
+.seoul-map .leaflet-popup-pane {
+  z-index: 700;
+}
+
+.seoul-map img {
+  max-width: none !important;
+}
+
+.weather-table-wrap td[colspan="6"] {
+  color: var(--muted);
+}
